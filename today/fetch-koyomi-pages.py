@@ -1,6 +1,7 @@
 import os
 import re
 import urllib.request
+import datetime
 
 def decode_bytes(raw_bytes: bytes) -> str:
     """バイト列を適切な文字コードでデコードし文字列として返す"""
@@ -19,7 +20,7 @@ def normalize_html(html: str) -> str:
     html = re.sub(r'<meta.*http-equiv="Content-Type".*>', '<meta charset="utf-8">', html, flags=re.IGNORECASE)
     return html
 
-def fetch_rekiyou_pages():
+def fetch_rekiyou_pages(year_from: int, year_to: int):
     """国立天文台のサイトから暦要項のHTMLページを取得する"""
     out_dir = "./data"
     user_agent = "Mozilla/5.0 (compatible; KoyomiYokoFetcher/1.0)"
@@ -31,8 +32,6 @@ def fetch_rekiyou_pages():
     # 2004年から2027年までの暦要項ページを取得する
     # 暦要項のHTMLは2004年から存在する（それ以前はPDFのみ）
     # 毎年2月ごろに、次の年の暦要項が発表される
-    year_from = 2004
-    year_to = 2027
     for year in range(year_from, year_to + 1):
         try:
             out_path = f"{out_dir}/koyomi_page_{year:04d}.html"
@@ -61,4 +60,7 @@ def fetch_rekiyou_pages():
             print(f"[ERROR]: {e}")
 
 if __name__ == "__main__":
-    fetch_rekiyou_pages()
+    dt_now = datetime.datetime.now()
+    year_from = 2004
+    year_to = dt_now.year + 1 if dt_now.month >= 3 else year_to
+    fetch_rekiyou_pages(year_from, year_to)
