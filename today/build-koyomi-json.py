@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import argparse
 import json
 import re
 import datetime
@@ -287,11 +286,6 @@ def build_json(all_entries: list[TermEntry], year: int, zassetsu: bool = False) 
 
 
 def main() -> None:
-    # コマンドラインを解析する
-    parser = argparse.ArgumentParser(
-        description="国立天文台の暦要項HTMLから二十四節気七十二候のJSONを作成します")
-    args = parser.parse_args()
-
     dt_now = datetime.datetime.now()
     year_from = 2005
     year_to = dt_now.year + 1 if dt_now.month >= 3 else year_to
