@@ -6,8 +6,8 @@
 ## 二十四節気データファイルの作成
 
 - 最初に1回、下記を実行する
-- Windows : `make-soler-terms-json.bat`
-- Linux : `sh make-soler-terms-json.sh`
+- Windows : `make-koyomi-json.bat`
+- Linux : `sh make-koyomi-json.sh`
 
 ## 実際の稼動サンプル
 

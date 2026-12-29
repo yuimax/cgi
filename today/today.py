@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import io
 import sys
+import os
 
 # for Python 3.8
 from typing import Dict, List, Union
@@ -50,6 +51,9 @@ def get_day_info(
 
     # 6. 通年JSON + 西暦年別JSONから「今日は何の日」を取得
     anniversaries = _load_anniversaries(target, anniversaries_path, yearly_pattern)
+    
+    # 7. 月日からWikipediaのリンクを取得
+    wikipedia = _get_wikipedia_link(target.month, target.day)
 
     return {
         "mdate": mdate,
@@ -58,7 +62,13 @@ def get_day_info(
         "eto": eto,
         "nacchin": nacchin,
         "anniversaries": anniversaries,
+        "wikipedia": wikipedia,
     }
+
+def _get_wikipedia_link(month: int, day: int) -> str:
+    url = f"https://ja.wikipedia.org/wiki/{month}%E6%9C%88{day}%E6%97%A5"
+    text =  f"{month}月{day}日"
+    return f'<a href="{url}">{text}</a>'
 
 
 def _load_json_entries(path: Union[Path, None], key: str) -> List[str]:
@@ -205,16 +215,23 @@ def _to_nacchin(year: int) -> str:
     return f"{nacchin_kanji}({nacchin_yomi})"
 
 
+def get_date(date_str: str) -> datetime:
+    try:
+        return datetime.fromisoformat(date_str)
+    except:
+        return datetime.now()
+
+
 if __name__ == "__main__":
-    dt = datetime.now()
+    dt = get_date(os.environ["QUERY_STRING"])
     info = get_day_info(dt,
         anniversaries_path="data/anniversaries.json",
-        yearly_pattern="solar_terms_{year}.json",
+        yearly_pattern="koyomi_db_{year}.json",
         )
 
     anniv_info = ""
     if len(info["anniversaries"]) > 0:
-        anniv_info = "<li>" + "</li>\n<li>".join(info["anniversaries"]) + "</li>"
+        anniv_info = "<li>" + "</li>\n<li>".join(info["anniversaries"]) + "</li>\n"
 
     HTML = f"""
 Content-Type: text/html; charset=utf-8
@@ -235,7 +252,8 @@ Content-Type: text/html; charset=utf-8
 <li>和暦: {info["wareki"]} {info["mdate"]}</li>
 <li>今年の干支: {info["eto"]}</li>
 <li>今年の納音: {info["nacchin"]}</li>
-{anniv_info}</ul>
+{anniv_info}<li>Wikipedia: {info["wikipedia"]}</li>
+</ul>
 </div>
 </body>
 </html>
