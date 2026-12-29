@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import datetime
 from dataclasses import dataclass
 from datetime import date, timedelta
 from html.parser import HTMLParser
@@ -289,31 +290,33 @@ def main() -> None:
     # コマンドラインを解析する
     parser = argparse.ArgumentParser(
         description="国立天文台の暦要項HTMLから二十四節気七十二候のJSONを作成します")
-    parser.add_argument("--year", required=True, type=int)
-    parser.add_argument("--zassetsu", action="store_true", help="雑節も出力に含める")
     args = parser.parse_args()
 
-    # 前年度の二十四節気と、対象年度の二十四節気を得る。結果には雑節も含まれる。
+    dt_now = datetime.datetime.now()
+    year_from = 2005
+    year_to = dt_now.year + 1 if dt_now.month >= 3 else year_to
+
     path_base = "data/koyomi"
-    last_entries = parse_koyomi_html(path_base, args.year - 1)
-    year_entries = parse_koyomi_html(path_base, args.year)
+    for year in range(year_from, year_to + 1):
+        # (year-1)年度の二十四節気と、year年度の二十四節気を得る。結果には雑節も含まれる。
+        last_entries = parse_koyomi_html(path_base, year - 1)
+        year_entries = parse_koyomi_html(path_base, year)
 
-    # 前年度の最後の1要素(冬至)と、対象年度の全要素を結合する。25節気+雑節になる。
-    all_entries = last_entries[-1:] + year_entries
-    
-    # 25節気から75候を算出してデータに追加し、
-    # それらの中からargs.year年に属するデータのみ採用する。
-    data = build_json(all_entries, args.year, zassetsu=args.zassetsu)
+        # (year-1)年度の最後の1要素(冬至)と、year年度の全要素を結合する。25節気+雑節になる。
+        all_entries = last_entries[-1:] + year_entries
+        
+        # 25節気から75候を算出してデータに追加し、
+        # それらの中からyear年に属するデータのみ採用する。
+        data = build_json(all_entries, year, zassetsu=True)
 
-    # 結果をJSONファイルに出力する
-    json_text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
-    output_json_path = Path(f"{path_base}_db_{args.year:04d}.json")
-    output_json_path.write_text(json_text, encoding="utf-8")
+        # 結果をJSONファイルに出力する
+        json_text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+        output_json_path = Path(f"{path_base}_db_{year:04d}.json")
+        output_json_path.write_text(json_text, encoding="utf-8")
 
-    # レポート出力
-    str_path = str(output_json_path).replace("\\", "/")
-    print(f"[CREATED]: {str_path} ({len(data)} entries)")
-
+        # レポート出力
+        str_path = str(output_json_path).replace("\\", "/")
+        print(f"[CREATED]: {str_path} ({len(data)} entries)")
 
 if __name__ == "__main__":
     try:

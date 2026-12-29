@@ -6,8 +6,8 @@
 ## 二十四節気データファイルの作成
 
 - 最初に1回、下記を実行する
-- Windows : `make-koyomi-json.bat`
-- Linux : `sh make-koyomi-json.sh`
+- Windows : `make-db.bat`
+- Linux : `sh make-db.sh`
 
 ## 実際の稼動サンプル
 
