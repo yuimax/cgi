@@ -62,5 +62,5 @@ def fetch_rekiyou_pages(year_from: int, year_to: int):
 if __name__ == "__main__":
     dt_now = datetime.datetime.now()
     year_from = 2004
-    year_to = dt_now.year + 1 if dt_now.month >= 3 else year_to
+    year_to = dt_now.year + 1 if dt_now.month >= 3 else dt_now.year
     fetch_rekiyou_pages(year_from, year_to)

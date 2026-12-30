@@ -288,7 +288,7 @@ def build_json(all_entries: list[TermEntry], year: int, zassetsu: bool = False) 
 def main() -> None:
     dt_now = datetime.datetime.now()
     year_from = 2005
-    year_to = dt_now.year + 1 if dt_now.month >= 3 else year_to
+    year_to = dt_now.year + 1 if dt_now.month >= 3 else dt_now.year
 
     path_base = "data/koyomi"
     for year in range(year_from, year_to + 1):
