@@ -54,7 +54,7 @@ def fetch_rekiyou_pages(year_from: int, year_to: int):
             with open(out_path, "w", encoding="utf-8") as f:
                 f.write(html)
 
-            print(f"[CREATE]: {out_path}")
+            print(f"[created]: {out_path}")
 
         except Exception as e:
             print(f"[ERROR]: {e}")

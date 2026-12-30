@@ -4,9 +4,8 @@ from __future__ import annotations
 
 import json
 import re
-import datetime
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -286,7 +285,7 @@ def build_json(all_entries: list[TermEntry], year: int, zassetsu: bool = False) 
 
 
 def main() -> None:
-    dt_now = datetime.datetime.now()
+    dt_now = datetime.now()
     year_from = 2005
     year_to = dt_now.year + 1 if dt_now.month >= 3 else dt_now.year
 
