@@ -240,7 +240,7 @@ Content-Type: text/html; charset=utf-8
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="../lib/style.css">
 <title>今日は何の日</title>
 </head>
