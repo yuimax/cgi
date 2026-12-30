@@ -111,8 +111,6 @@ def _load_anniversaries(
     yearly_filename = yearly_pattern.format(year=target.year)
     yearly_path = base_dir / yearly_filename
 
-    print(f"file={yearly_path}")
-
     combined = _load_json_entries(base_path, key) + _load_json_entries(yearly_path, key)
 
     # 順序を維持したまま重複排除
@@ -223,7 +221,7 @@ def get_date(date_str: str) -> datetime:
 
 
 if __name__ == "__main__":
-    dt = get_date(os.environ["QUERY_STRING"])
+    dt = get_date(os.environ.get("QUERY_STRING")) 
     info = get_day_info(dt,
         anniversaries_path="data/anniversaries.json",
         yearly_pattern="koyomi_db_{year}.json",
