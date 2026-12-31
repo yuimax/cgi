@@ -12,3 +12,8 @@
 ## 実際の稼動サンプル
 
 - こちらです＞ https://www.yuimax.org/cgi/today/
+
+## 日付データのチェック
+
+URL引数として `?YYYY-MM-DD` で年月日を指定すると、その日の情報を表示する
+- 例＞ https://www.yuimax.org/cgi/today/?2027-01-11
