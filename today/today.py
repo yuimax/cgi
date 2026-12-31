@@ -33,6 +33,9 @@ def get_day_info(
     else:
         target = target_date
 
+    base_path = Path(anniversaries_path) if anniversaries_path is not None else None
+    base_dir = base_path.parent if base_path is not None else Path(".")
+
     # 1. 月、日、曜日
     weekdays = ("月", "火", "水", "木", "金", "土", "日")
     mdate = f"{target.month}月{target.day}日({weekdays[target.weekday()]})"
@@ -49,10 +52,13 @@ def get_day_info(
     # 5. 年の納音
     nacchin = _to_nacchin(target.year)
 
-    # 6. 通年JSON + 西暦年別JSONから「今日は何の日」を取得
+    # 6. 祝日JSONから国民の祝日を取得
+    holidays = _load_holidays(base_dir, target)
+
+    # 7. 通年JSON + 西暦年別JSONから「今日は何の日」を取得
     anniversaries = _load_anniversaries(target, anniversaries_path, yearly_pattern)
     
-    # 7. 月日からWikipediaのリンクを取得
+    # 8. 月日からWikipediaのリンクを取得
     wikipedia = _get_wikipedia_link(target.month, target.day)
 
     return {
@@ -61,9 +67,16 @@ def get_day_info(
         "wareki": wareki,
         "eto": eto,
         "nacchin": nacchin,
+        "holidays": holidays,
         "anniversaries": anniversaries,
         "wikipedia": wikipedia,
     }
+
+def _load_holidays(base_dir: Path, target: date) -> List[str]:
+    json_path = base_dir / f"holiday_{target.year:04d}.json"
+    key = f"{target.month:02d}-{target.day:02d}"
+    return _load_json_entries(json_path, key)
+    
 
 def _get_wikipedia_link(month: int, day: int) -> str:
     url = f"https://ja.wikipedia.org/wiki/{month}%E6%9C%88{day}%E6%97%A5"
@@ -219,6 +232,8 @@ def get_date(date_str: str) -> datetime:
     except:
         return datetime.now()
 
+def make_li_elements(days: List[str]) -> str:
+    return "" if len(days) == 0 else "<li>" + "</li>\n<li>".join(days) + "</li>\n"
 
 if __name__ == "__main__":
     dt = get_date(os.environ.get("QUERY_STRING")) 
@@ -227,9 +242,8 @@ if __name__ == "__main__":
         yearly_pattern="koyomi_db_{year}.json",
         )
 
-    anniv_info = ""
-    if len(info["anniversaries"]) > 0:
-        anniv_info = "<li>" + "</li>\n<li>".join(info["anniversaries"]) + "</li>\n"
+    anniv_info = make_li_elements(info["anniversaries"])
+    holiday_info = make_li_elements(info["holidays"])
 
     HTML = f"""
 Content-Type: text/html; charset=utf-8
@@ -250,7 +264,7 @@ Content-Type: text/html; charset=utf-8
 <li>和暦: {info["wareki"]} {info["mdate"]}</li>
 <li>今年の干支: {info["eto"]}</li>
 <li>今年の納音: {info["nacchin"]}</li>
-{anniv_info}<li>Wikipedia: {info["wikipedia"]}</li>
+{holiday_info}{anniv_info}<li>Wikipedia: {info["wikipedia"]}</li>
 </ul>
 </div>
 </body>
